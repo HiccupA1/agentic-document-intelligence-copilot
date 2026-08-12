@@ -62,6 +62,31 @@ h3 {
   margin-top: 16px;
 }
 
+.metrics-panel {
+  margin-top: 16px;
+}
+
+.section-heading {
+  align-items: flex-start;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.section-heading p,
+.section-heading h2 {
+  margin-bottom: 4px;
+}
+
+.section-heading strong {
+  background: #f8fafc;
+  border: 1px solid #e1e6ed;
+  border-radius: 8px;
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
 .agent-grid {
   display: grid;
   grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
@@ -427,6 +452,14 @@ small {
 .weight-grid strong,
 .metric-grid strong {
   display: block;
+}
+
+.metric-grid span {
+  color: #5b6775;
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  margin-bottom: 4px;
 }
 
 .ranked-list {

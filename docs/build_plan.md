@@ -71,6 +71,24 @@ Current capabilities:
 - Adds prompt templates for all agent tasks
 - Adds frontend runtime selector and status panel
 
-## Phase 6: Demo Polish and Interview Walkthrough
+## Phase 6: Real Integration, RAG Grounding, and Evaluation - Implemented
 
-Create a guided demo script, polished sample data, and a concise enterprise AI narrative for interviews.
+Current capabilities:
+
+- Adds real GitHub REST API tools for issue search, issue retrieval, and issue creation
+- Keeps mock Jira, SharePoint, Teams, and audit tools intact
+- Connects GitHub issue search to prioritization as bounded optional context
+- Adds local markdown/text RAG ingestion, retrieval, and citation metadata
+- Marks unsupported source-dependent claims instead of fabricating citations
+- Adds an evaluation harness with a PO benchmark dataset
+- Calculates task success, JSON validity, tool success, fallback rate, latency, groundedness, and citation coverage
+- Adds benchmark measurement fields for manual time, agent time, manual corrections, and agent corrections
+- Adds `GET /metrics` and `POST /benchmark`
+- Adds a frontend Evaluation & Metrics panel
+
+Limitations:
+
+- GitHub issue creation requires a configured `GITHUB_TOKEN`
+- Public unauthenticated GitHub requests are subject to lower rate limits
+- RAG uses a deterministic local fallback by default rather than a full vector database
+- Efficiency improvements are not claimed until real benchmark measurements are submitted

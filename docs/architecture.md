@@ -8,6 +8,9 @@ PO Agent uses a small full-stack layout:
 - FastAPI backend for health checks and agent execution
 - Python agent module for workflow orchestration
 - MCP-style mock tools for Jira, SharePoint, and audit logging
+- Real GitHub REST API tools registered through the same ToolRegistry
+- Local RAG retrieval over markdown/text documents
+- Metrics aggregation for agent, evaluation, and benchmark runs
 - Local JSON sample data for backlog and product context
 
 ## Flow
@@ -15,8 +18,8 @@ PO Agent uses a small full-stack layout:
 1. The user selects a task and provides backlog context in the frontend.
 2. The frontend posts to `POST /agent/run`.
 3. The FastAPI route passes the request to the Product Owner Agent.
-4. The agent creates a plan trace, loads product context, calls mock Jira data, generates deterministic output, and records audit events.
-5. The backend returns the final output, trace, and human review flag.
+4. The agent creates a plan trace, loads product context, calls mock or real tools, retrieves local RAG context, generates deterministic or LLM-assisted output, and records audit and metrics events.
+5. The backend returns the final output, trace, grounding metadata, runtime metadata, and human review flag.
 
 ## Phase 1 Acceptance Criteria Flow
 
@@ -92,7 +95,38 @@ Registered mock tools:
 - `mock_teams.get_recent_feedback`
 - `mock_audit_log.record_event`
 
-The mock tools make the local demo feel like an enterprise workflow without needing paid APIs or real system access. Jira stands in for related backlog context, SharePoint stands in for product context, Teams stands in for stakeholder feedback, and audit logging stands in for governance and observability.
+Registered real GitHub tools:
+
+- `github.search_issues`
+- `github.get_issue`
+- `github.create_issue`
+
+The mock tools make the local demo feel like an enterprise workflow without needing paid APIs or real system access. Jira stands in for related backlog context, SharePoint stands in for product context, Teams stands in for stakeholder feedback, and audit logging stands in for governance and observability. GitHub is the first production-style external integration and uses the free REST API. It supports unauthenticated public issue search/read where possible and token-backed issue creation when configured.
+
+## RAG Grounding
+
+Phase 6 adds `backend/app/rag`:
+
+- `loader.py` loads local `.md` and `.txt` documents.
+- `chunker.py` creates overlapping document chunks.
+- `embeddings.py` provides deterministic local term-frequency vectors.
+- `retriever.py` writes and reads a local JSON index.
+- `citation.py` maps retrieved chunks to source metadata.
+
+The current default is intentionally local and free. It can be replaced with Chroma and sentence-transformers later because the agent calls a retriever abstraction rather than embedding logic directly.
+
+## Observability and Metrics
+
+Agent runs now record tool counts, successful tool calls, fallback usage, retrieval latency, grounded claim counts, and citation counts. `GET /metrics` aggregates actual stored events and returns `null` values when there is no data for a metric.
+
+`POST /benchmark` accepts real manual and agent measurements:
+
+- `manual_time_seconds`
+- `agent_time_seconds`
+- `manual_corrections`
+- `agent_corrections`
+
+The app calculates time saved, throughput improvement, and correction reduction only from submitted values.
 
 ## Tool Manifest and Debug Endpoints
 

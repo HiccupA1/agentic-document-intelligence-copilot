@@ -18,6 +18,9 @@ local_data/
 vectorstores/
 vector_stores/
 .vectorstores/
+backend/app/data/rag_index.json
+backend/app/data/metrics.json
+backend/app/data/chroma/
 
 # Temporary data folders
 tmp/

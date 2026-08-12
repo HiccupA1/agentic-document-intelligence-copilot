@@ -5,6 +5,8 @@ from pydantic import BaseModel
 
 from app.llm.json_guard import fallback_to_mock_output, safe_parse_json, validate_required_keys
 from app.llm.provider_factory import select_provider
+from app.rag.citation import mark_claims_with_sources
+from app.rag.retriever import RAGRetriever
 from app.schemas.agent import (
     AcceptanceCriteriaOutput,
     AgentRunRequest,
@@ -12,10 +14,12 @@ from app.schemas.agent import (
     AgentRuntimeMetadata,
     DORCheckOutput,
     EpicDecompositionOutput,
+    GroundingMetadata,
     PrioritizationOutput,
     TraceStep,
 )
 from app.services.llm_service import MockLLMService
+from app.services.metrics_service import MetricsService
 from app.services.trace_service import TraceService
 from app.tools.registry import ToolRegistry, create_default_tool_registry
 
@@ -25,6 +29,8 @@ class ProductOwnerAgent:
         self.llm = MockLLMService()
         self.trace_service = TraceService()
         self.tool_registry = tool_registry or create_default_tool_registry()
+        self.rag = RAGRetriever()
+        self.metrics = MetricsService()
 
     def run(self, request: AgentRunRequest) -> AgentRunResponse:
         trace: list[TraceStep] = []
@@ -129,12 +135,19 @@ class ProductOwnerAgent:
         )
         if not isinstance(output, AcceptanceCriteriaOutput):
             raise TypeError("Expected structured acceptance criteria output.")
+        retrieval = self._retrieve_context(trace, request.input, "acceptance criteria")
         output, runtime = self._apply_runtime(
             request=request,
             trace=trace,
             deterministic_output=output,
             output_model=AcceptanceCriteriaOutput,
-            context={"product_context": product_context, "backlog_items": backlog_items},
+            context={"product_context": product_context, "backlog_items": backlog_items, "retrieved_context": retrieval["chunks"]},
+        )
+        self._attach_grounding(
+            output,
+            request.input,
+            retrieval["chunks"],
+            [item.then for item in output.acceptance_criteria] + output.non_functional_requirements,
         )
 
         self.trace_service.add(
@@ -163,6 +176,7 @@ class ProductOwnerAgent:
             output_type="acceptance_criteria",
             readiness_score=output.definition_of_ready.score,
         )
+        self._record_run_metrics(request, trace, runtime, output)
 
         return AgentRunResponse(
             task=request.task,
@@ -218,12 +232,19 @@ class ProductOwnerAgent:
         )
         if not isinstance(output, EpicDecompositionOutput):
             raise TypeError("Expected structured epic decomposition output.")
+        retrieval = self._retrieve_context(trace, request.input, "epic decomposition")
         output, runtime = self._apply_runtime(
             request=request,
             trace=trace,
             deterministic_output=output,
             output_model=EpicDecompositionOutput,
-            context={"product_context": product_context, "backlog_items": backlog_items},
+            context={"product_context": product_context, "backlog_items": backlog_items, "retrieved_context": retrieval["chunks"]},
+        )
+        self._attach_grounding(
+            output,
+            request.input,
+            retrieval["chunks"],
+            [story.business_value for story in output.decomposed_user_stories] + [slice.rationale for slice in output.release_slices],
         )
 
         self.trace_service.add(
@@ -262,6 +283,7 @@ class ProductOwnerAgent:
             output_type="epic_decomposition",
             generated_story_count=len(output.decomposed_user_stories),
         )
+        self._record_run_metrics(request, trace, runtime, output)
 
         return AgentRunResponse(
             task=request.task,
@@ -305,12 +327,19 @@ class ProductOwnerAgent:
         )
         if not isinstance(output, DORCheckOutput):
             raise TypeError("Expected structured DoR check output.")
+        retrieval = self._retrieve_context(trace, request.input, "definition of ready")
         output, runtime = self._apply_runtime(
             request=request,
             trace=trace,
             deterministic_output=output,
             output_model=DORCheckOutput,
-            context={"stakeholder_notes": "mock_sharepoint.search_stakeholder_notes"},
+            context={"stakeholder_notes": "mock_sharepoint.search_stakeholder_notes", "retrieved_context": retrieval["chunks"]},
+        )
+        self._attach_grounding(
+            output,
+            request.input,
+            retrieval["chunks"],
+            output.risk_flags + output.recommended_next_actions,
         )
 
         self.trace_service.add(
@@ -351,6 +380,7 @@ class ProductOwnerAgent:
             output_type="definition_of_ready",
             readiness_score=output.dor_score,
         )
+        self._record_run_metrics(request, trace, runtime, output)
 
         return AgentRunResponse(
             task=request.task,
@@ -394,6 +424,7 @@ class ProductOwnerAgent:
             {"query": request.input or "product owner backlog", "limit": 5},
             "Retrieved related backlog metadata using mock Jira MCP tool.",
         )["items"]
+        github_issues = self._maybe_search_github_issues(trace, request.input)
 
         output = self.llm.generate(
             task=request.task,
@@ -403,12 +434,24 @@ class ProductOwnerAgent:
         )
         if not isinstance(output, PrioritizationOutput):
             raise TypeError("Expected structured prioritization output.")
+        retrieval = self._retrieve_context(trace, request.input, "backlog prioritization")
         output, runtime = self._apply_runtime(
             request=request,
             trace=trace,
             deterministic_output=output,
             output_model=PrioritizationOutput,
-            context={"product_context": product_context, "backlog_items": backlog_items},
+            context={
+                "product_context": product_context,
+                "backlog_items": backlog_items,
+                "github_issues": github_issues,
+                "retrieved_context": retrieval["chunks"],
+            },
+        )
+        self._attach_grounding(
+            output,
+            request.input,
+            retrieval["chunks"],
+            [item.rationale for item in output.ranked_items] + output.recommended_sprint_candidates,
         )
 
         self.trace_service.add(
@@ -456,6 +499,7 @@ class ProductOwnerAgent:
             quick_win_count=len(output.quick_wins),
             blocked_item_count=len(output.blocked_items),
         )
+        self._record_run_metrics(request, trace, runtime, output)
 
         return AgentRunResponse(
             task=request.task,
@@ -464,6 +508,80 @@ class ProductOwnerAgent:
             human_review_required=output.human_review_required,
             review_reason=output.review_reason,
             runtime=runtime,
+        )
+
+    def _retrieve_context(self, trace: list[TraceStep], query: str, topic: str) -> dict[str, Any]:
+        retrieval = self.rag.retrieve(query or topic, limit=4)
+        self.trace_service.add(
+            trace,
+            "retrieval",
+            "Retrieved local RAG context for grounding.",
+            metadata={
+                "query": (query or topic)[:120],
+                "retrieval_latency_ms": retrieval["elapsed_ms"],
+                "result_count": retrieval["count"],
+                "backend": retrieval["backend"],
+            },
+        )
+        return retrieval
+
+    def _attach_grounding(self, output: BaseModel, query: str, chunks: list[dict[str, Any]], claims: list[str]) -> None:
+        output.grounding = GroundingMetadata.model_validate(
+            {
+                "query": query,
+                "retrieved_chunks": [
+                    {"document": chunk["document"], "chunk_id": chunk["chunk_id"], "score": chunk["score"]}
+                    for chunk in chunks
+                ],
+                "claims": mark_claims_with_sources([claim for claim in claims if claim], chunks),
+            }
+        )
+
+    def _maybe_search_github_issues(self, trace: list[TraceStep], query: str) -> list[dict[str, Any]]:
+        try:
+            result = self._execute_tool(
+                trace,
+                "github.search_issues",
+                {"query": query or "purchase order", "limit": 5, "state": "open"},
+                "Searched real GitHub issues for prioritization context.",
+            )
+            return result.get("issues", [])
+        except Exception:
+            self.trace_service.add(
+                trace,
+                "tool",
+                "GitHub issue context was unavailable; continuing with mock backlog context.",
+                tool_name="github.search_issues",
+                metadata={"status": "fallback", "result_count": 0},
+            )
+            return []
+
+    def _record_run_metrics(
+        self,
+        request: AgentRunRequest,
+        trace: list[TraceStep],
+        runtime: AgentRuntimeMetadata,
+        output: BaseModel,
+    ) -> None:
+        tool_steps = [step for step in trace if step.type == "tool"]
+        retrieval_steps = [step for step in trace if step.type == "retrieval"]
+        grounding = getattr(output, "grounding", None)
+        claims = grounding.claims if grounding else []
+        self.metrics.record_event(
+            {
+                "type": "agent_run",
+                "task": request.task,
+                "task_success": True,
+                "json_valid": True,
+                "fallback_used": runtime.fallback_used,
+                "tool_calls": len(tool_steps),
+                "successful_tool_calls": sum(1 for step in tool_steps if (step.metadata or {}).get("status") == "success"),
+                "retrieval_latency_ms": sum(float((step.metadata or {}).get("retrieval_latency_ms", 0)) for step in retrieval_steps),
+                "total_latency_ms": None,
+                "source_dependent_claims": len(claims),
+                "citations": sum(1 for claim in claims if claim.source),
+                "grounded_claims": sum(1 for claim in claims if not claim.unsupported_by_context),
+            }
         )
 
     def _record_audit(

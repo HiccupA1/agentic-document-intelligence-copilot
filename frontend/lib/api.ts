@@ -195,6 +195,21 @@ export type ToolRunResponse = {
   trace: TraceEvent[];
 };
 
+export type MetricsSummary = {
+  total_runs: number;
+  task_success_rate: number | null;
+  json_validity_rate: number | null;
+  tool_success_rate: number | null;
+  fallback_rate: number | null;
+  average_latency_ms: number | null;
+  p95_latency_ms: number | null;
+  groundedness: number | null;
+  citation_coverage: number | null;
+  time_saved_percent: number | null;
+  throughput_improvement: number | null;
+  correction_reduction: number | null;
+};
+
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000";
 
@@ -263,6 +278,16 @@ export async function runTool(
 
   if (!response.ok) {
     throw new Error("Tool execution failed.");
+  }
+
+  return response.json();
+}
+
+export async function getMetrics(): Promise<MetricsSummary> {
+  const response = await fetch(`${API_BASE_URL}/metrics`);
+
+  if (!response.ok) {
+    throw new Error("Metrics request failed.");
   }
 
   return response.json();

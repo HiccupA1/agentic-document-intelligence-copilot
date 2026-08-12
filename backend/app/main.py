@@ -5,6 +5,7 @@ from app.agents.po_agent import ProductOwnerAgent
 from app.core.config import settings
 from app.llm.provider_factory import get_llm_status
 from app.schemas.agent import AgentRunRequest, AgentRunResponse, ToolListResponse, ToolRunRequest, ToolRunResponse, TraceStep
+from app.services.metrics_service import MetricsService
 from app.tools.registry import create_default_tool_registry
 
 app = FastAPI(title=settings.app_name)
@@ -19,6 +20,7 @@ app.add_middleware(
 
 tool_registry = create_default_tool_registry()
 agent = ProductOwnerAgent(tool_registry=tool_registry)
+metrics_service = MetricsService()
 
 
 @app.get("/health")
@@ -34,6 +36,17 @@ def llm_status() -> dict[str, object]:
 @app.post("/agent/run", response_model=AgentRunResponse)
 def run_agent(request: AgentRunRequest) -> AgentRunResponse:
     return agent.run(request)
+
+
+@app.get("/metrics")
+def get_metrics() -> dict[str, object]:
+    return metrics_service.aggregate()
+
+
+@app.post("/benchmark")
+def record_benchmark(payload: dict[str, float]) -> dict[str, object]:
+    metrics_service.record_event({"type": "benchmark", **payload})
+    return metrics_service.aggregate()
 
 
 @app.get("/tools", response_model=ToolListResponse)

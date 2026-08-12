@@ -1,0 +1,394 @@
+[
+  {
+    "id": "dor-ready-001",
+    "task": "check_dor",
+    "input": "As a finance manager, I want to approve or reject purchase orders above 5000 USD so that spend is controlled. Acceptance criteria cover approve, reject with reason, audit history, and notification to requester.",
+    "expected_properties": ["status", "dor_score", "passed_checks"],
+    "labels": {"dor_status": "Ready"},
+    "evaluation_criteria": ["json_valid", "dor_status_present"]
+  },
+  {
+    "id": "dor-refine-001",
+    "task": "check_dor",
+    "input": "Purchase order approval should be better for finance.",
+    "expected_properties": ["status", "failed_checks", "recommended_next_actions"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "ac-001",
+    "task": "draft_acceptance_criteria",
+    "input": "Build approval history for purchase orders.",
+    "expected_properties": ["acceptance_criteria", "definition_of_ready", "clarification_questions"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "epic-001",
+    "task": "decompose_epic",
+    "input": "Improve procurement experience for buyers and finance approvers.",
+    "expected_properties": ["decomposed_user_stories", "release_slices"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "priority-001",
+    "task": "prioritize_backlog",
+    "input": "Approval audit trail\nVendor quote attachment validation\nApproval aging dashboard\nRequester notification settings",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "ac-002",
+    "task": "draft_acceptance_criteria",
+    "input": "Notify requesters when a purchase order is rejected.",
+    "expected_properties": ["acceptance_criteria", "definition_of_ready", "clarification_questions"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-003",
+    "task": "draft_acceptance_criteria",
+    "input": "Allow buyers to attach vendor quotes to purchase orders.",
+    "expected_properties": ["acceptance_criteria", "edge_cases", "non_functional_requirements"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-004",
+    "task": "draft_acceptance_criteria",
+    "input": "Show approval aging for finance managers.",
+    "expected_properties": ["acceptance_criteria", "definition_of_ready", "assumptions"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-005",
+    "task": "draft_acceptance_criteria",
+    "input": "Block purchase orders when budget code is missing.",
+    "expected_properties": ["acceptance_criteria", "edge_cases", "clarification_questions"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-006",
+    "task": "draft_acceptance_criteria",
+    "input": "Capture rejection comments for audit review.",
+    "expected_properties": ["acceptance_criteria", "non_functional_requirements", "definition_of_ready"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-007",
+    "task": "draft_acceptance_criteria",
+    "input": "Route high-value purchase orders to finance approvers.",
+    "expected_properties": ["acceptance_criteria", "assumptions", "review_reason"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-008",
+    "task": "draft_acceptance_criteria",
+    "input": "Let operational users filter purchase orders by department.",
+    "expected_properties": ["acceptance_criteria", "edge_cases", "definition_of_ready"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-009",
+    "task": "draft_acceptance_criteria",
+    "input": "Export blocked purchase orders for weekly review.",
+    "expected_properties": ["acceptance_criteria", "clarification_questions", "human_review_required"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-010",
+    "task": "draft_acceptance_criteria",
+    "input": "Display vendor risk flags before approval.",
+    "expected_properties": ["acceptance_criteria", "edge_cases", "assumptions"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-011",
+    "task": "draft_acceptance_criteria",
+    "input": "Send approved purchase orders to vendors.",
+    "expected_properties": ["acceptance_criteria", "non_functional_requirements", "definition_of_ready"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-012",
+    "task": "draft_acceptance_criteria",
+    "input": "Track cycle time from PO submission to approval.",
+    "expected_properties": ["acceptance_criteria", "edge_cases", "clarification_questions"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "dor-ready-002",
+    "task": "check_dor",
+    "input": "As a buyer, I want to attach a vendor quote PDF to a purchase order so finance can validate pricing. Acceptance criteria include upload, replace, remove, file type validation, and audit event.",
+    "expected_properties": ["status", "dor_score", "passed_checks"],
+    "labels": {"dor_status": "Ready"},
+    "evaluation_criteria": ["json_valid", "dor_status_present"]
+  },
+  {
+    "id": "dor-ready-003",
+    "task": "check_dor",
+    "input": "As an operations lead, I want to filter purchase orders by status and department so that I can find blocked work. Acceptance criteria define department filter, status filter, combined filters, and empty state.",
+    "expected_properties": ["status", "dor_score", "passed_checks"],
+    "labels": {"dor_status": "Ready"},
+    "evaluation_criteria": ["json_valid", "dor_status_present"]
+  },
+  {
+    "id": "dor-refine-002",
+    "task": "check_dor",
+    "input": "Need better dashboards for purchase orders.",
+    "expected_properties": ["status", "failed_checks", "recommended_next_actions"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "dor-refine-003",
+    "task": "check_dor",
+    "input": "Finance should get alerts sometimes when things are delayed.",
+    "expected_properties": ["status", "failed_checks", "risk_flags"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "dor-refine-004",
+    "task": "check_dor",
+    "input": "As a user, I want purchase orders to be faster.",
+    "expected_properties": ["status", "failed_checks", "recommended_next_actions"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "dor-refine-005",
+    "task": "check_dor",
+    "input": "Add approvals but the threshold and approver roles are not decided.",
+    "expected_properties": ["status", "failed_checks", "risk_flags"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "dor-refine-006",
+    "task": "check_dor",
+    "input": "We need audit logs for everything.",
+    "expected_properties": ["status", "failed_checks", "recommended_next_actions"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "dor-refine-007",
+    "task": "check_dor",
+    "input": "Make rejected purchase orders clearer.",
+    "expected_properties": ["status", "failed_checks", "risk_flags"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "dor-refine-008",
+    "task": "check_dor",
+    "input": "Improve vendor validation before finance approval.",
+    "expected_properties": ["status", "failed_checks", "recommended_next_actions"],
+    "labels": {"dor_status": "Needs Refinement"},
+    "evaluation_criteria": ["json_valid", "has_recommendations"]
+  },
+  {
+    "id": "epic-002",
+    "task": "decompose_epic",
+    "input": "Create an approval management experience for purchase order finance reviewers.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-003",
+    "task": "decompose_epic",
+    "input": "Build purchase order reporting for operations leaders.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-004",
+    "task": "decompose_epic",
+    "input": "Modernize vendor onboarding and quote validation.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-005",
+    "task": "decompose_epic",
+    "input": "Improve compliance auditability across procurement workflows.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-006",
+    "task": "decompose_epic",
+    "input": "Reduce blocked purchase orders for buyers and finance managers.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-007",
+    "task": "decompose_epic",
+    "input": "Launch requester notifications for purchase order status changes.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-008",
+    "task": "decompose_epic",
+    "input": "Create admin configuration for purchase order thresholds.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-009",
+    "task": "decompose_epic",
+    "input": "Build finance exception handling for risky vendors.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-010",
+    "task": "decompose_epic",
+    "input": "Improve procurement search and filtering.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "epic-011",
+    "task": "decompose_epic",
+    "input": "Create a sprint-zero procurement backlog from stakeholder notes.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  },
+  {
+    "id": "priority-002",
+    "task": "prioritize_backlog",
+    "input": "Budget code validation\nApproval comments\nVendor risk display\nDepartment filter",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-003",
+    "task": "prioritize_backlog",
+    "input": "Requester notifications\nApproval aging report\nQuote attachment upload\nAudit event export",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-004",
+    "task": "prioritize_backlog",
+    "input": "Finance approval queue\nBlocked PO dashboard\nVendor onboarding checks\nOperational status filter",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-005",
+    "task": "prioritize_backlog",
+    "input": "Reject with reason\nApproval delegation\nThreshold configuration\nCycle time report",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-006",
+    "task": "prioritize_backlog",
+    "input": "Vendor quote validation\nRequester email notification\nFinance audit trail\nDepartment spend report",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-007",
+    "task": "prioritize_backlog",
+    "input": "PO draft autosave\nApprover workload view\nPolicy exception queue\nManual override logging",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-008",
+    "task": "prioritize_backlog",
+    "input": "High-value approval route\nVendor duplicate warning\nQuote attachment required\nWeekly blocked report",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-009",
+    "task": "prioritize_backlog",
+    "input": "Finance SLA timer\nBuyer correction request\nAdmin threshold editor\nApproval history timeline",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-010",
+    "task": "prioritize_backlog",
+    "input": "Procurement search\nVendor status badge\nBudget owner approval\nException analytics",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-011",
+    "task": "prioritize_backlog",
+    "input": "Approval reminder\nRejected PO resubmission\nAudit export\nRequester dashboard",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "priority-012",
+    "task": "prioritize_backlog",
+    "input": "Vendor quote OCR\nFinance approval comment templates\nPurchase order cloning\nAging exception alerts",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  },
+  {
+    "id": "ac-013",
+    "task": "draft_acceptance_criteria",
+    "input": "Allow finance approvers to delegate approvals during leave.",
+    "expected_properties": ["acceptance_criteria", "edge_cases", "definition_of_ready"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-014",
+    "task": "draft_acceptance_criteria",
+    "input": "Warn buyers when they select a duplicate vendor.",
+    "expected_properties": ["acceptance_criteria", "assumptions", "clarification_questions"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-015",
+    "task": "draft_acceptance_criteria",
+    "input": "Let admins configure purchase order approval thresholds.",
+    "expected_properties": ["acceptance_criteria", "edge_cases", "non_functional_requirements"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "ac-016",
+    "task": "draft_acceptance_criteria",
+    "input": "Show buyers the current approver for each pending purchase order.",
+    "expected_properties": ["acceptance_criteria", "definition_of_ready", "review_reason"],
+    "evaluation_criteria": ["json_valid", "has_acceptance_criteria"]
+  },
+  {
+    "id": "dor-ready-004",
+    "task": "check_dor",
+    "input": "As a requester, I want to receive an email when my purchase order is approved or rejected so that I know the next step. Acceptance criteria cover approved email, rejected email with reason, and no duplicate notifications.",
+    "expected_properties": ["status", "dor_score", "passed_checks"],
+    "labels": {"dor_status": "Ready"},
+    "evaluation_criteria": ["json_valid", "dor_status_present"]
+  },
+  {
+    "id": "dor-ready-005",
+    "task": "check_dor",
+    "input": "As an admin, I want to configure the approval threshold amount so high-value purchase orders route to finance. Acceptance criteria cover create, update, validation, and audit trail.",
+    "expected_properties": ["status", "dor_score", "passed_checks"],
+    "labels": {"dor_status": "Ready"},
+    "evaluation_criteria": ["json_valid", "dor_status_present"]
+  },
+  {
+    "id": "epic-012",
+    "task": "decompose_epic",
+    "input": "Automate purchase order readiness checks before finance review.",
+    "expected_properties": ["decomposed_user_stories", "release_slices", "open_questions"],
+    "evaluation_criteria": ["json_valid", "invest_fields_present"]
+  }
+  ,
+  {
+    "id": "priority-013",
+    "task": "prioritize_backlog",
+    "input": "Readiness checklist\nMissing attachment blocker\nApproval queue sort\nVendor risk exception",
+    "expected_properties": ["ranked_items", "scoring_model", "recommended_sprint_candidates"],
+    "evaluation_criteria": ["json_valid", "ranked_items_present"]
+  }
+]

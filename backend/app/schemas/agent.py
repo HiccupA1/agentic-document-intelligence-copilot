@@ -75,6 +75,18 @@ class DefinitionOfReadyResult(BaseModel):
     failed: list[str]
 
 
+class GroundedClaim(BaseModel):
+    claim: str
+    source: dict[str, Any] | None = None
+    unsupported_by_context: bool = False
+
+
+class GroundingMetadata(BaseModel):
+    query: str
+    retrieved_chunks: list[dict[str, Any]] = Field(default_factory=list)
+    claims: list[GroundedClaim] = Field(default_factory=list)
+
+
 class AcceptanceCriteriaOutput(BaseModel):
     rewritten_user_story: str
     acceptance_criteria: list[AcceptanceCriteriaItem]
@@ -85,6 +97,7 @@ class AcceptanceCriteriaOutput(BaseModel):
     definition_of_ready: DefinitionOfReadyResult
     human_review_required: bool
     review_reason: str
+    grounding: GroundingMetadata | None = None
 
 
 class InvestCheck(BaseModel):
@@ -125,6 +138,7 @@ class EpicDecompositionOutput(BaseModel):
     open_questions: list[str]
     human_review_required: bool
     review_reason: str
+    grounding: GroundingMetadata | None = None
 
 
 class DORPassedCheck(BaseModel):
@@ -148,6 +162,7 @@ class DORCheckOutput(BaseModel):
     recommended_next_actions: list[str]
     human_review_required: bool
     review_reason: str
+    grounding: GroundingMetadata | None = None
 
 
 class ScoringWeights(BaseModel):
@@ -194,6 +209,7 @@ class PrioritizationOutput(BaseModel):
     recommended_sprint_candidates: list[str]
     human_review_required: bool
     review_reason: str
+    grounding: GroundingMetadata | None = None
 
 
 class AgentRunResponse(BaseModel):

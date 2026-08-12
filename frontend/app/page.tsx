@@ -1,5 +1,6 @@
 import { AgentChat } from "../components/AgentChat";
 import { BacklogPreview } from "../components/BacklogPreview";
+import { EvaluationMetricsPanel } from "../components/EvaluationMetricsPanel";
 import { ToolExplorer } from "../components/ToolExplorer";
 
 export default function Home() {
@@ -16,6 +17,7 @@ export default function Home() {
       </div>
 
       <ToolExplorer />
+      <EvaluationMetricsPanel />
     </main>
   );
 }

@@ -1,6 +1,7 @@
 from typing import Any
 
 from app.tools.mcp_base import MCPBaseTool
+from app.tools.github import GitHubCreateIssueTool, GitHubGetIssueTool, GitHubSearchIssuesTool
 from app.tools.mock_audit_log import MockAuditLogRecordEventTool
 from app.tools.mock_jira import MockJiraCreateStoryPreviewTool, MockJiraSearchBacklogTool
 from app.tools.mock_sharepoint import MockSharePointGetProductContextTool, MockSharePointSearchStakeholderNotesTool
@@ -34,4 +35,7 @@ def create_default_tool_registry() -> ToolRegistry:
     registry.register(MockSharePointSearchStakeholderNotesTool())
     registry.register(MockTeamsGetRecentFeedbackTool())
     registry.register(MockAuditLogRecordEventTool())
+    registry.register(GitHubSearchIssuesTool())
+    registry.register(GitHubGetIssueTool())
+    registry.register(GitHubCreateIssueTool())
     return registry

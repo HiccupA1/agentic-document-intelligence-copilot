@@ -12,7 +12,7 @@ Technical Product Owners often spend too much time during sprint-zero and backlo
 
 ## Current Phase
 
-Phase 5: LLM / Agent SDK Adapter Layer is implemented. The app now supports structured Product Owner workflows, registry-based mock tools, optional LLM-assisted runtime mode, safe fallback to deterministic mock mode, runtime metadata, lightweight audit summaries, and human review checkpoints. No paid APIs, real LLM calls, authentication, or database are required for local demo mode.
+Phase 6: Real Integration, RAG Grounding & Evaluation is implemented. The app now supports structured Product Owner workflows, registry-based mock tools, optional LLM-assisted runtime mode, safe fallback to deterministic mock mode, runtime metadata, a real GitHub REST API tool, local RAG grounding, evaluation metrics, lightweight audit summaries, and human review checkpoints. No paid APIs, authentication, or database are required for local demo mode.
 
 ## Planned Stack
 
@@ -42,6 +42,8 @@ The backend exposes:
 - `GET /tools`
 - `POST /tools/run`
 - `GET /llm/status`
+- `GET /metrics`
+- `POST /benchmark`
 
 ### Frontend
 
@@ -70,6 +72,12 @@ By default, the frontend expects the backend at `http://localhost:8000`.
 - Fall back to deterministic mock output when provider config is missing or malformed
 - Return observable agent trace steps
 - Show a local backlog preview
+- Search real GitHub issues through `github.search_issues`
+- Retrieve one GitHub issue through `github.get_issue`
+- Create a GitHub issue through `github.create_issue` when a token is configured
+- Retrieve local RAG context from markdown/text documents
+- Attach grounding metadata and mark unsupported source-dependent claims
+- Aggregate actual evaluation and benchmark metrics through `/metrics`
 
 ## Runtime Modes
 
@@ -86,7 +94,18 @@ LLM_API_KEY=
 LLM_BASE_URL=
 LLM_MODEL=
 LLM_TIMEOUT_SECONDS=30
+
+GITHUB_TOKEN=
+GITHUB_REPO_OWNER=
+GITHUB_REPO_NAME=
+GITHUB_TIMEOUT_SECONDS=10
+
+RAG_DATA_DIR=backend/app/data/rag_documents
+RAG_INDEX_PATH=backend/app/data/rag_index.json
+METRICS_STORE_PATH=backend/app/data/metrics.json
 ```
+
+`GITHUB_TOKEN` is optional for public repository search and issue reads. It is required for private repositories, higher rate limits, and issue creation. Use a fine-grained token limited to the target repository with Issues read/write only when issue creation is needed.
 
 Runtime metadata is included in every `/agent/run` response:
 
@@ -133,6 +152,32 @@ Example `/tools/run` payload:
   }
 }
 ```
+
+Real GitHub tools are also registered:
+
+- `github.search_issues`
+- `github.get_issue`
+- `github.create_issue`
+
+Jira, SharePoint, Teams, and audit integrations remain mock/MCP-style demo tools.
+
+## RAG Grounding
+
+Local markdown and text documents in `backend/app/data/rag_documents` are chunked into a lightweight local index at `backend/app/data/rag_index.json`. The default retriever uses deterministic local term-frequency similarity so it works without paid embedding APIs or external vector databases.
+
+For source-dependent outputs, the agent retrieves local context and adds grounding metadata. If no supporting context is found, claims are marked as unsupported rather than given fabricated citations.
+
+## Evaluation and Metrics
+
+Run the benchmark harness from the backend folder:
+
+```powershell
+python -m evaluation.runner
+```
+
+The dataset lives at `backend/evaluation/datasets/po_benchmark.json` and covers acceptance criteria, epic decomposition, DoR, and prioritization examples.
+
+Metrics include task success, JSON validity, tool success, fallback rate, latency, groundedness, citation coverage, and benchmark efficiency fields. The app does not display fake improvement claims; time-saved metrics appear only after benchmark measurements are submitted.
 
 ## Example Acceptance Criteria Input
 
